@@ -1,0 +1,46 @@
+name: Zigbee2MQTT Direct
+version: "0.1.0"
+slug: zigbee2mqtt_direct
+description: Experimental Zigbee2MQTT gateway with Home Assistant Direct API
+url: https://github.com/dmatscheko/z2m_direct_addon/tree/main/zigbee2mqtt_direct
+arch:
+  - aarch64
+  - amd64
+  - armv7
+startup: services
+boot: auto
+init: false
+uart: true
+udev: true
+usb: true
+host_network: false
+map:
+  - addon_config:rw
+ports:
+  8099/tcp: 8099
+  8080/tcp: 8080
+ports_description:
+  8099/tcp: Home Assistant Direct API
+  8080/tcp: Zigbee2MQTT frontend
+options:
+  serial_port: /dev/serial/by-id/CHANGE_ME
+  adapter: zstack
+  direct_port: 8099
+  direct_path: /api/homeassistant/direct
+  direct_auth_token: ""
+  frontend_enabled: true
+  frontend_port: 8080
+  permit_join: false
+  log_level: info
+  advanced: {}
+schema:
+  serial_port: str
+  adapter: list(zstack|ember|deconz|zigate|zboss)
+  direct_port: port
+  direct_path: str
+  direct_auth_token: str?
+  frontend_enabled: bool
+  frontend_port: port
+  permit_join: bool
+  log_level: list(error|warning|info|debug)
+  advanced: dict?

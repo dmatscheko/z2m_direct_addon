@@ -1,0 +1,69 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+CONFIG_DIR="/config"
+Z2M_DATA_DIR="/opt/zigbee2mqtt/data"
+Z2M_CONFIG="${Z2M_DATA_DIR}/configuration.yaml"
+
+mkdir -p "${Z2M_DATA_DIR}"
+
+SERIAL_PORT="$(bashio::config 'serial_port')"
+ADAPTER="$(bashio::config 'adapter')"
+DIRECT_PORT="$(bashio::config 'direct_port')"
+DIRECT_PATH="$(bashio::config 'direct_path')"
+DIRECT_AUTH_TOKEN="$(bashio::config 'direct_auth_token')"
+FRONTEND_ENABLED="$(bashio::config 'frontend_enabled')"
+FRONTEND_PORT="$(bashio::config 'frontend_port')"
+PERMIT_JOIN="$(bashio::config 'permit_join')"
+LOG_LEVEL="$(bashio::config 'log_level')"
+
+bashio::log.info "Writing Zigbee2MQTT Direct configuration"
+
+ADVANCED_JSON="$(bashio::config 'advanced')"
+
+jq -n \
+    --arg serial_port "${SERIAL_PORT}" \
+    --arg adapter "${ADAPTER}" \
+    --arg direct_path "${DIRECT_PATH}" \
+    --arg direct_auth_token "${DIRECT_AUTH_TOKEN}" \
+    --arg log_level "${LOG_LEVEL}" \
+    --argjson direct_port "${DIRECT_PORT}" \
+    --argjson frontend_enabled "${FRONTEND_ENABLED}" \
+    --argjson frontend_port "${FRONTEND_PORT}" \
+    --argjson permit_join "${PERMIT_JOIN}" \
+    --argjson advanced "${ADVANCED_JSON}" \
+    '
+    {
+        version: 5,
+        homeassistant: {
+            enabled: false
+        },
+        homeassistant_direct: {
+            enabled: true,
+            host: "0.0.0.0",
+            port: $direct_port,
+            path: $direct_path
+        },
+        frontend: {
+            enabled: $frontend_enabled,
+            port: $frontend_port
+        },
+        mqtt: {
+            base_topic: "zigbee2mqtt"
+        },
+        serial: {
+            port: $serial_port,
+            adapter: $adapter
+        },
+        permit_join: $permit_join,
+        advanced: ({
+            log_level: $log_level
+        } + $advanced)
+    }
+    | if $direct_auth_token != "" then .homeassistant_direct.auth_token = $direct_auth_token else . end
+    ' >"${Z2M_CONFIG}"
+
+bashio::log.info "Starting Zigbee2MQTT Direct"
+cd /opt/zigbee2mqtt
+exec /sbin/tini -- node index.js

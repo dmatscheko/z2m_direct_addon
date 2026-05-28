@@ -1,0 +1,31 @@
+configuration:
+  serial_port:
+    name: Serial port
+    description: Path or TCP URL for the Zigbee coordinator.
+  adapter:
+    name: Adapter
+    description: Zigbee adapter type.
+  direct_port:
+    name: Direct API port
+    description: Port exposed by the Home Assistant Direct WebSocket API.
+  direct_path:
+    name: Direct API path
+    description: WebSocket path exposed by the Home Assistant Direct API.
+  direct_auth_token:
+    name: Direct API token
+    description: Optional bearer token for Home Assistant integration access.
+  frontend_enabled:
+    name: Enable frontend
+    description: Enable the Zigbee2MQTT web frontend.
+  frontend_port:
+    name: Frontend port
+    description: Port exposed by the Zigbee2MQTT web frontend.
+  permit_join:
+    name: Permit join
+    description: Allow new Zigbee devices to join when Zigbee2MQTT starts.
+  log_level:
+    name: Log level
+    description: Zigbee2MQTT log level.
+  advanced:
+    name: Advanced configuration
+    description: Optional object merged into Zigbee2MQTT advanced configuration.
